@@ -2,6 +2,7 @@ import os
 import json
 import urllib.request
 import urllib.parse
+import urllib.error
 from flask import Flask, request, abort
 
 TOKEN = os.getenv("BOT_TOKEN")
@@ -54,9 +55,15 @@ def save_market_signal(data):
             print("Supabase save:", response.status)
             return True
 
-    except Exception as e:
-        print("Supabase Error:", str(e))
-        return False
+
+except urllib.error.HTTPError as e:
+    print("Supabase Error:", e.code)
+    print("Supabase Details:", e.read().decode())
+    return False
+
+except Exception as e:
+    print("Supabase Error:", str(e))
+    return False
 
 def send_message(chat_id, text):
     data = urllib.parse.urlencode({
