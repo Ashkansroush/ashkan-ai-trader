@@ -17,7 +17,47 @@ if not WEBHOOK_SECRET:
 API = f"https://api.telegram.org/bot{TOKEN}/"
 
 app = Flask(__name__)
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_KEY = os.getenv("SUPABASE_SECRET_KEY")
 
+
+def save_market_signal(data):
+    if not SUPABASE_URL or not SUPABASE_KEY:
+        print("Supabase credentials are missing")
+        return False
+
+    payload = {
+        "symbol": "BTC/USD",
+        "price": data["price"],
+        "rsi": data["rsi"],
+        "macd": data["macd"],
+        "macd_signal": data["macd_signal"],
+        "histogram": data["histogram"],
+        "trend": data["trend"]
+    }
+
+    url = SUPABASE_URL.rstrip("/") + "/rest/v1/market_signals"
+
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode(),
+        headers={
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + SUPABASE_KEY,
+            "Content-Type": "application/json",
+            "Prefer": "return=minimal"
+        },
+        method="POST"
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=20) as response:
+            print("Supabase save:", response.status)
+            return True
+
+    except Exception as e:
+        print("Supabase Error:", str(e))
+        return False
 
 def send_message(chat_id, text):
     data = urllib.parse.urlencode({
@@ -167,7 +207,7 @@ def analyze_market():
 def send_market_signal(chat_id):
     try:
         result = analyze_market()
-
+        save_market_signal(result)
         message = (
             "📊 ASHKAN AI TRADER\n\n"
             "🪙 BTC/USD\n"
