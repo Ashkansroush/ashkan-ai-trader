@@ -50,20 +50,19 @@ def save_market_signal(data):
         method="POST"
     )
 
-    try:
+        try:
         with urllib.request.urlopen(req, timeout=20) as response:
             print("Supabase save:", response.status)
             return True
 
+    except urllib.error.HTTPError as e:
+        print("Supabase Error:", e.code)
+        print("Supabase Details:", e.read().decode())
+        return False
 
-except urllib.error.HTTPError as e:
-    print("Supabase Error:", e.code)
-    print("Supabase Details:", e.read().decode())
-    return False
-
-except Exception as e:
-    print("Supabase Error:", str(e))
-    return False
+    except Exception as e:
+        print("Supabase Error:", str(e))
+        return False
 
 def send_message(chat_id, text):
     data = urllib.parse.urlencode({
