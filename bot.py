@@ -49,8 +49,8 @@ def save_market_signal(data):
         },
         method="POST"
     )
-
-        try:
+  
+    try:
         with urllib.request.urlopen(req, timeout=20) as response:
             print("Supabase save:", response.status)
             return True
