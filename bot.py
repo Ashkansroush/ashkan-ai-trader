@@ -43,7 +43,6 @@ def save_market_signal(data):
         data=json.dumps(payload).encode(),
         headers={
             "apikey": SUPABASE_KEY,
-            "Authorization": "Bearer " + SUPABASE_KEY,
             "Content-Type": "application/json",
             "Prefer": "return=minimal"
         },
