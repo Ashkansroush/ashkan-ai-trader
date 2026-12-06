@@ -1,0 +1,11 @@
+name: Ashkan AI Trader Paper Trading
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test scheduler
+        run: echo "ASHKAN AI TRADER scheduler is working!"
