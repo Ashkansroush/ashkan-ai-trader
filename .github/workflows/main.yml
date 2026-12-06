@@ -3,9 +3,20 @@ name: Ashkan AI Trader Paper Trading
 on:
   workflow_dispatch:
 
+concurrency:
+  group: ashkan-paper-trading
+  cancel-in-progress: false
+
 jobs:
-  test:
+  paper-trading:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+
     steps:
-      - name: Test scheduler
-        run: echo "ASHKAN AI TRADER scheduler is working!"
+      - name: Run paper trading cycle
+        run: |
+          curl --fail --show-error --silent \
+            --max-time 180 \
+            -X POST \
+            "https://ashkan-ai-trader-1.onrender.com/paper-cycle" \
+            -H "X-Paper-Cron-Secret: ${{ secrets.PAPER_CRON_SECRET }}"
