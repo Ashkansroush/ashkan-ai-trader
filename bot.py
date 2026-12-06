@@ -5,10 +5,12 @@ from datetime import datetime, timezone
 import urllib.request
 import urllib.parse
 import urllib.error
+import hmac
 from flask import Flask, request, abort
 
 TOKEN = os.getenv("BOT_TOKEN")
 WEBHOOK_SECRET = os.getenv("WEBHOOK_SECRET")
+PAPER_CRON_SECRET = os.getenv("PAPER_CRON_SECRET")
 RENDER_URL = os.getenv("RENDER_EXTERNAL_URL")
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_SECRET_KEY")
@@ -508,7 +510,23 @@ def handle_message(message):
 @app.route("/")
 def home():
     return "ASHKAN AI TRADER is running!"
+@app.route("/paper-cycle", methods=["POST"])
+def paper_cycle_endpoint():
+    if not PAPER_CRON_SECRET:
+        return {"ok": False, "error": "Paper secret is not configured"}, 503
 
+    supplied_secret = request.headers.get("X-Paper-Cron-Secret", "")
+
+    if not hmac.compare_digest(supplied_secret, PAPER_CRON_SECRET):
+        abort(403)
+
+    try:
+        result = run_paper_cycle()
+        return {"ok": True, "result": str(result)}, 200
+
+    except Exception as e:
+        print("Paper cycle endpoint error:", str(e))
+        return {"ok": False, "error": "Paper cycle failed"}, 500
 
 @app.route("/webhook", methods=["POST"])
 def webhook():
