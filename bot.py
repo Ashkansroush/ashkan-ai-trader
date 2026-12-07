@@ -123,6 +123,25 @@ def get_market_data():
     return closes
 
 
+def get_market_price():
+    url = "https://api.kraken.com/0/public/Ticker?pair=XBTUSD"
+
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "AshkanAITrader/1.0"}
+    )
+
+    with urllib.request.urlopen(req, timeout=20) as response:
+        data = json.loads(response.read().decode())
+
+    if data.get("error"):
+        raise RuntimeError(str(data["error"]))
+
+    result = data["result"]
+    pair = next(iter(result))
+
+    return float(result[pair]["c"][0])
+
 def ema_series(values, period):
     if len(values) < period:
         raise ValueError("Not enough values for EMA")
@@ -172,7 +191,7 @@ def calculate_macd(closes):
 
 def analyze_market():
     closes = get_market_data()
-    price = closes[-1]
+    price = get_market_price()
     rsi = calculate_rsi(closes)
     macd, macd_signal, histogram = calculate_macd(closes)
 
