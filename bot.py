@@ -483,7 +483,6 @@ def handle_message(message):
         return
 
     try:
-        print("START COMMAND HANDLER REACHED")
         if command == "/start":
             send_message(
                 chat_id,
