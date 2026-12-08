@@ -549,6 +549,7 @@ def paper_cycle_endpoint():
 
 @app.route("/webhook", methods=["POST"])
 def webhook():
+    print("WEBHOOK RECEIVED:", request.get_json(silent=True))
     if request.headers.get("X-Telegram-Bot-Api-Secret-Token") != WEBHOOK_SECRET:
         abort(403)
 
