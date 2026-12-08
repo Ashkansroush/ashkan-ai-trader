@@ -561,7 +561,7 @@ def webhook():
 
 def set_webhook():
 if not RENDER_URL:
-print(“RENDER_EXTERNAL_URL is missing”)
+print("RENDER_EXTERNAL_URL is missing")
 return
 
 data = urllib.parse.urlencode({
