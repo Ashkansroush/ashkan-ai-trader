@@ -560,27 +560,36 @@ def webhook():
 
 
 def set_webhook():
-if not RENDER_URL:
-print("RENDER_EXTERNAL_URL is missing")
-return
+    if not RENDER_URL:
+        print("RENDER_EXTERNAL_URL is missing")
+        return
 
-data = urllib.parse.urlencode({
-    "url": RENDER_URL.rstrip("/") + "/webhook",
-    "secret_token": WEBHOOK_SECRET
-}).encode()
-req = urllib.request.Request(API + "setWebhook", data=data)
-try:
-    with urllib.request.urlopen(req, timeout=30) as response:
-        print("SetWebhook:", response.read().decode())
-    with urllib.request.urlopen(API + "getMe", timeout=30) as response:
-        bot_info = json.loads(response.read().decode())
-        print("Connected bot username:", bot_info.get("result", {}).get("username"))
-    with urllib.request.urlopen(API + "getWebhookInfo", timeout=30) as response:
-        info = json.loads(response.read().decode()).get("result", {})
-        print("Webhook URL:", info.get("url"))
-        print("Pending updates:", info.get("pending_update_count"))
-        print("Last error:", info.get("last_error_message"))
-except Exception as e:
-    print("Webhook diagnostic error:", str(e))
+    data = urllib.parse.urlencode({
+        "url": RENDER_URL.rstrip("/") + "/webhook",
+        "secret_token": WEBHOOK_SECRET
+    }).encode()
+
+    req = urllib.request.Request(API + "setWebhook", data=data)
+
+    try:
+        with urllib.request.urlopen(req, timeout=30) as response:
+            print("SetWebhook:", response.read().decode())
+
+        with urllib.request.urlopen(API + "getMe", timeout=30) as response:
+            bot_info = json.loads(response.read().decode())
+            print(
+                "Connected bot username:",
+                bot_info.get("result", {}).get("username")
+            )
+
+        with urllib.request.urlopen(API + "getWebhookInfo", timeout=30) as response:
+            info = json.loads(response.read().decode()).get("result", {})
+            print("Webhook URL:", info.get("url"))
+            print("Pending updates:", info.get("pending_update_count"))
+            print("Last error:", info.get("last_error_message"))
+
+    except Exception as e:
+        print("Webhook diagnostic error:", str(e))
+
 
 set_webhook()
